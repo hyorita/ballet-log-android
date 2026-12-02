@@ -195,18 +195,18 @@ object CatalogRepository {
 
         // Halloween/christmas albums are otherwise only a couple percent of
         // the pool — at that rate a user could go the whole season without
-        // seeing one. Each holiday's own final week before the day itself
-        // repeats its themed albums as extra pool entries instead, so a pick
-        // lands on roughly 2-3 of those 7 days (not every day — the rest of
-        // the catalogue still gets a turn too).
+        // seeing one. Each holiday's own boosted window (Halloween: its
+        // final week; Christmas: Dec 8-25) repeats its themed albums as
+        // extra pool entries instead, so a pick lands on a meaningful share
+        // of days without crowding out the rest of the catalogue entirely.
         // Mirrors iOS's CatalogService.discovery(for:) — same boost weights,
         // same date cutoffs, so both platforms keep landing on the same
-        // album on the same day even during a boosted week.
+        // album on the same day even during a boosted window.
         val pool = if (isHalloweenWeek(calendar)) {
             eligible.flatMap { album ->
                 if (album.themes.contains("halloween")) List(halloweenBoostWeight) { album } else listOf(album)
             }
-        } else if (isChristmasWeek(calendar)) {
+        } else if (isChristmasSeason(calendar)) {
             eligible.flatMap { album ->
                 if (album.themes.contains("christmas")) List(christmasBoostWeight) { album } else listOf(album)
             }
@@ -229,11 +229,16 @@ object CatalogRepository {
     internal fun isHalloweenWeek(calendar: Calendar): Boolean =
         calendar.get(Calendar.MONTH) + 1 == 10 && calendar.get(Calendar.DAY_OF_MONTH) >= 25
 
-    /** December 19th through the 25th — ending on Christmas Day itself. */
-    internal fun isChristmasWeek(calendar: Calendar): Boolean {
+    /**
+     * December 8th (Immaculate Conception — the day Christmas trees
+     * traditionally go up) through Christmas Day itself. Longer than
+     * Halloween's 7-day window on purpose: the icon/boost are meant to read
+     * as "it's the Christmas season," not just a final-week countdown.
+     */
+    internal fun isChristmasSeason(calendar: Calendar): Boolean {
         val month = calendar.get(Calendar.MONTH) + 1
         val day = calendar.get(Calendar.DAY_OF_MONTH)
-        return month == 12 && day in 19..25
+        return month == 12 && day in 8..25
     }
 
     /**

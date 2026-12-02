@@ -117,22 +117,22 @@ class MusicCatalogTest {
      * nothing quietly.
      */
     @Test
-    fun `christmas albums are boosted during the week before Christmas`() {
-        val christmasDays = (19..25).count { d ->
+    fun `christmas albums are boosted from Dec 8th through Christmas`() {
+        val christmasDays = (8..25).count { d ->
             val album = CatalogRepository.discoveryFrom(seed, day("2026-12-%02d".format(d)))
             album?.themes?.contains("christmas") == true
         }
-        assertEquals(3, christmasDays)
+        assertEquals(10, christmasDays)
 
         // Outside the boosted window, back to baseline for the rest of the
-        // eligible season (Dec 1-18) — christmas albums are ~5% of the
+        // eligible season (Dec 1-7) — christmas albums are ~5% of the
         // unboosted pool, so landing on one by chance isn't itself a sign
         // the boost leaked outside its window.
-        val unboostedChristmasDays = (1..18).count { d ->
+        val unboostedChristmasDays = (1..7).count { d ->
             val album = CatalogRepository.discoveryFrom(seed, day("2026-12-%02d".format(d)))
             album?.themes?.contains("christmas") == true
         }
-        assertEquals(1, unboostedChristmasDays)
+        assertEquals(0, unboostedChristmasDays)
 
         // The day after Christmas drops straight back to no boost at all.
         val dec26 = CatalogRepository.discoveryFrom(seed, day("2026-12-26"))

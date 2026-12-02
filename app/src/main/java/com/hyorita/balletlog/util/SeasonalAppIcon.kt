@@ -7,7 +7,7 @@ import java.util.Calendar
 
 /**
  * Switches between the default launcher icon and a seasonal one — Halloween
- * (Oct 25–31) or Christmas (Dec 19–25) — matching CatalogRepository's music
+ * (Oct 25–31) or Christmas (Dec 8–25) — matching CatalogRepository's music
  * boost windows exactly. All activity-aliases ship inside every build once
  * they land — toggling which one is enabled is a local PackageManager call,
  * not a new Play Store submission, so switching back to the default icon
@@ -15,7 +15,10 @@ import java.util.Calendar
  *
  * Halloween shipped 1.16.2 with a narrower Oct 29–31 window (submitted late
  * in the season), widened to match the music boost from 1.17 on. Christmas
- * uses the unified window from the start.
+ * uses the unified window from the start — and a longer one than
+ * Halloween's: Dec 8th is Immaculate Conception, the traditional day
+ * Christmas trees go up, so the icon reads as "it's the Christmas season"
+ * for the whole run-up rather than just a final week.
  *
  * Unlike iOS, Android shows no "icon changed" system alert, so there's no
  * need to dedupe the call against the current state the way iOS's
@@ -31,11 +34,11 @@ object SeasonalAppIcon {
     private fun isHalloweenWindow(calendar: Calendar): Boolean =
         calendar.get(Calendar.MONTH) + 1 == 10 && calendar.get(Calendar.DAY_OF_MONTH) >= 25
 
-    /** December 19th through the 25th — ending on Christmas Day itself. */
+    /** December 8th through the 25th — ending on Christmas Day itself. */
     private fun isChristmasWindow(calendar: Calendar): Boolean {
         val month = calendar.get(Calendar.MONTH) + 1
         val day = calendar.get(Calendar.DAY_OF_MONTH)
-        return month == 12 && day in 19..25
+        return month == 12 && day in 8..25
     }
 
     private fun desiredAlias(calendar: Calendar): String = when {
