@@ -68,8 +68,8 @@
             </intent-filter>
         </activity>
 
-        <!-- 할로윈 한정 아이콘: SeasonalAppIcon이 10/29-31에만 Halloween 쪽을 켜고 끔.
-             기본은 Default가 켜져있고 Halloween은 꺼져있는 상태. -->
+        <!-- 시즌 한정 아이콘: SeasonalAppIcon이 날짜에 맞춰 Default/Halloween/Christmas
+             중 하나만 켠다. 기본은 Default만 켜져있는 상태. -->
         <activity-alias
             android:name=".icon.LauncherDefault"
             android:enabled="true"
@@ -89,6 +89,19 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_halloween"
             android:roundIcon="@mipmap/ic_launcher_halloween_round"
+            android:targetActivity=".SplashActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".icon.LauncherChristmas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_christmas"
+            android:roundIcon="@mipmap/ic_launcher_christmas_round"
             android:targetActivity=".SplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

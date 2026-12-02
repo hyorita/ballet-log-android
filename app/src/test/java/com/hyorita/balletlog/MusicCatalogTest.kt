@@ -110,6 +110,35 @@ class MusicCatalogTest {
         assertTrue(novFirst?.themes?.contains("halloween") != true)
     }
 
+    /**
+     * Same idea for Christmas week (Dec 19-25) — pinned to whatever exact
+     * days the real bundled seed produces, same reasoning as the Halloween
+     * test above: a silently-broken boost fails this instead of doing
+     * nothing quietly.
+     */
+    @Test
+    fun `christmas albums are boosted during the week before Christmas`() {
+        val christmasDays = (19..25).count { d ->
+            val album = CatalogRepository.discoveryFrom(seed, day("2026-12-%02d".format(d)))
+            album?.themes?.contains("christmas") == true
+        }
+        assertEquals(3, christmasDays)
+
+        // Outside the boosted window, back to baseline for the rest of the
+        // eligible season (Dec 1-18) — christmas albums are ~5% of the
+        // unboosted pool, so landing on one by chance isn't itself a sign
+        // the boost leaked outside its window.
+        val unboostedChristmasDays = (1..18).count { d ->
+            val album = CatalogRepository.discoveryFrom(seed, day("2026-12-%02d".format(d)))
+            album?.themes?.contains("christmas") == true
+        }
+        assertEquals(1, unboostedChristmasDays)
+
+        // The day after Christmas drops straight back to no boost at all.
+        val dec26 = CatalogRepository.discoveryFrom(seed, day("2026-12-26"))
+        assertTrue(dec26?.themes?.contains("christmas") != true)
+    }
+
     @Test
     fun `seasonal albums only enter the discovery pool in season`() {
         val christmas = CatalogAlbum(themes = listOf("christmas"))

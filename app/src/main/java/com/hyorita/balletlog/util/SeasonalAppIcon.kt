@@ -6,16 +6,16 @@ import android.content.pm.PackageManager
 import java.util.Calendar
 
 /**
- * Switches to the Halloween launcher icon for Oct 25–31 (same window as
- * CatalogRepository's halloween music boost), back to the default icon
- * outside that window. Both activity-aliases ship inside every build once
- * this lands — toggling which one is enabled is a local PackageManager
- * call, not a new Play Store submission, so returning to the default icon on
- * November 1st needs no further review.
+ * Switches between the default launcher icon and a seasonal one — Halloween
+ * (Oct 25–31) or Christmas (Dec 19–25) — matching CatalogRepository's music
+ * boost windows exactly. All activity-aliases ship inside every build once
+ * they land — toggling which one is enabled is a local PackageManager call,
+ * not a new Play Store submission, so switching back to the default icon
+ * needs no further review.
  *
- * 1.16.2 shipped with a narrower Oct 29–31 window (submitted late in the
- * season); widened to match the music boost starting with the next release
- * so next Halloween gets the full week.
+ * Halloween shipped 1.16.2 with a narrower Oct 29–31 window (submitted late
+ * in the season), widened to match the music boost from 1.17 on. Christmas
+ * uses the unified window from the start.
  *
  * Unlike iOS, Android shows no "icon changed" system alert, so there's no
  * need to dedupe the call against the current state the way iOS's
@@ -26,31 +26,42 @@ import java.util.Calendar
 object SeasonalAppIcon {
     private const val DEFAULT_ALIAS = "com.hyorita.balletlog.icon.LauncherDefault"
     private const val HALLOWEEN_ALIAS = "com.hyorita.balletlog.icon.LauncherHalloween"
+    private const val CHRISTMAS_ALIAS = "com.hyorita.balletlog.icon.LauncherChristmas"
 
     private fun isHalloweenWindow(calendar: Calendar): Boolean =
         calendar.get(Calendar.MONTH) + 1 == 10 && calendar.get(Calendar.DAY_OF_MONTH) >= 25
 
+    /** December 19th through the 25th — ending on Christmas Day itself. */
+    private fun isChristmasWindow(calendar: Calendar): Boolean {
+        val month = calendar.get(Calendar.MONTH) + 1
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        return month == 12 && day in 19..25
+    }
+
+    private fun desiredAlias(calendar: Calendar): String = when {
+        isHalloweenWindow(calendar) -> HALLOWEEN_ALIAS
+        isChristmasWindow(calendar) -> CHRISTMAS_ALIAS
+        else -> DEFAULT_ALIAS
+    }
+
     fun applyIfNeeded(context: Context, calendar: Calendar = Calendar.getInstance()) {
         val pm = context.packageManager
-        val wantHalloween = isHalloweenWindow(calendar)
-        val defaultAlias = ComponentName(context, DEFAULT_ALIAS)
-        val halloweenAlias = ComponentName(context, HALLOWEEN_ALIAS)
+        val desired = desiredAlias(calendar)
+        val allAliases = listOf(DEFAULT_ALIAS, HALLOWEEN_ALIAS, CHRISTMAS_ALIAS)
 
-        val halloweenEnabled =
-            pm.getComponentEnabledSetting(halloweenAlias) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        if (halloweenEnabled == wantHalloween) return
+        val currentlyEnabled = allAliases.firstOrNull { alias ->
+            pm.getComponentEnabledSetting(ComponentName(context, alias)) ==
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        }
+        if (currentlyEnabled == desired) return
 
-        pm.setComponentEnabledSetting(
-            halloweenAlias,
-            if (wantHalloween) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP
-        )
-        pm.setComponentEnabledSetting(
-            defaultAlias,
-            if (wantHalloween) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP
-        )
+        allAliases.forEach { alias ->
+            pm.setComponentEnabledSetting(
+                ComponentName(context, alias),
+                if (alias == desired) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        }
     }
 }

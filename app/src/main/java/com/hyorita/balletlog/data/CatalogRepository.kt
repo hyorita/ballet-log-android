@@ -193,17 +193,22 @@ object CatalogRepository {
             .sortedBy { it.id }          // stable ordering across launches
         if (eligible.isEmpty()) return null
 
-        // Halloween albums are otherwise only ~1.6% of October's pool — at
-        // that rate a user could go the whole month without seeing one. The
-        // last 7 days before the 31st repeat each halloween album as extra
-        // entries instead, so a pick lands on roughly 2-3 of those 7 days
-        // (not every day — the rest of the catalogue still gets a turn too).
-        // Mirrors iOS's CatalogService.discovery(for:) — same boost weight,
-        // same 25th cutoff, so both platforms keep landing on the same album
-        // on the same day even during the boosted week.
+        // Halloween/christmas albums are otherwise only a couple percent of
+        // the pool — at that rate a user could go the whole season without
+        // seeing one. Each holiday's own final week before the day itself
+        // repeats its themed albums as extra pool entries instead, so a pick
+        // lands on roughly 2-3 of those 7 days (not every day — the rest of
+        // the catalogue still gets a turn too).
+        // Mirrors iOS's CatalogService.discovery(for:) — same boost weights,
+        // same date cutoffs, so both platforms keep landing on the same
+        // album on the same day even during a boosted week.
         val pool = if (isHalloweenWeek(calendar)) {
             eligible.flatMap { album ->
                 if (album.themes.contains("halloween")) List(halloweenBoostWeight) { album } else listOf(album)
+            }
+        } else if (isChristmasWeek(calendar)) {
+            eligible.flatMap { album ->
+                if (album.themes.contains("christmas")) List(christmasBoostWeight) { album } else listOf(album)
             }
         } else {
             eligible
@@ -224,6 +229,13 @@ object CatalogRepository {
     internal fun isHalloweenWeek(calendar: Calendar): Boolean =
         calendar.get(Calendar.MONTH) + 1 == 10 && calendar.get(Calendar.DAY_OF_MONTH) >= 25
 
+    /** December 19th through the 25th — ending on Christmas Day itself. */
+    internal fun isChristmasWeek(calendar: Calendar): Boolean {
+        val month = calendar.get(Calendar.MONTH) + 1
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        return month == 12 && day in 19..25
+    }
+
     /**
      * Extra pool entries per eligible halloween album during that week —
      * tuned against the live catalogue (9 eligible halloween albums vs.
@@ -231,6 +243,13 @@ object CatalogRepository {
      * the catalogue's size or halloween-album count shifts a lot.
      */
     internal const val halloweenBoostWeight = 40
+
+    /**
+     * Same idea for Christmas week — tuned against the live catalogue (29
+     * eligible christmas albums in December's ~616-album pool) to land
+     * around a 40% daily share.
+     */
+    internal const val christmasBoostWeight = 14
 
     private val dayFormatter: SimpleDateFormat
         get() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
