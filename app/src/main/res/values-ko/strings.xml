@@ -237,8 +237,8 @@
     <string name="stats_empty_subtitle">수업을 기록하면 여기서 통계를 볼 수 있어요.</string>
 
     <!-- 1.13 Music tab (iOS 1.13 sync) -->
-    <string name="nav_music">음악</string>
-    <string name="music_header">발레 클래스 음악</string>
+    <string name="nav_music">라이프</string>
+    <string name="music_header">발레 라이프</string>
     <string name="music_discovery">오늘의 발견</string>
     <string name="music_new_releases">새로 나온 앨범</string>
     <string name="music_saved">보관함</string>
@@ -273,4 +273,38 @@
     <string name="mbti_title">내 발레 페르소나 찾기</string>
     <string name="mbti_subtitle">8문항으로 알아보는 나의 발레 클래스 성향 — 16가지 발레 페르소나 중 나는 누구?</string>
     <string name="mbti_new_badge">New</string>
+    <string name="remove">삭제</string>
+    <string name="not_now">나중에</string>
+    <string name="checkin_prompt_title">학원 체크인 하시겠어요?</string>
+    <string name="checkin_prompt_body">방금 수업 끝나신 것 같아요. 학원을 선택해서 방문 기록을 남겨보세요.</string>
+    <string name="my_studios_title">내 학원</string>
+    <string name="studio_add_from_map">학원 지도에서 추가해보세요</string>
+    <string name="studio_checkins_count">%1$d회 체크인</string>
+    <string name="studio_history_class_log">클래스 로그</string>
+    <string name="studio_history_logs">로그</string>
+    <string name="studio_history_no_combo">기록된 콤비네이션이 없어요</string>
+    <string name="studio_map_add_studio_title">학원 추가</string>
+    <string name="studio_map_add_to_my_studios">내 학원으로 등록</string>
+    <string name="studio_map_check_in">체크인</string>
+    <string name="studio_map_checked_in">체크인 완료</string>
+    <string name="studio_map_directions">길찾기</string>
+    <string name="studio_map_find_near_you">내 주변 발레 학원 찾기</string>
+    <string name="studio_map_manual_add_link">학원을 찾지 못하셨나요? 직접 추가</string>
+    <string name="studio_map_not_configured_body">학원 검색을 쓰려면 Google Places API 키 설정이 먼저 필요해요.</string>
+    <string name="studio_map_not_configured_title">학원 지도가 아직 설정되지 않았어요</string>
+    <string name="studio_map_registered_count">등록한 학원 %1$d곳</string>
+    <string name="studio_map_remove_from_my_studios">내 학원에서 제거</string>
+    <string name="studio_map_search_placeholder">도시나 지역 검색</string>
+    <string name="studio_map_search_prompt">학원을 찾아 체크인해보세요</string>
+    <string name="studio_map_search_this_area">이 지역 검색</string>
+    <string name="studio_map_studio_name_label">학원 이름</string>
+    <string name="studio_map_title">발레 학원 지도</string>
+    <string name="studio_map_too_far">학원 근처에서만 체크인할 수 있어요</string>
+    <string name="studio_map_you_are_here">현재 위치</string>
+    <string name="studio_no_logs_tagged">이 학원 태그가 붙은 기록이 아직 없어요</string>
+    <string name="studio_no_visits_yet">아직 방문 기록 없음</string>
+    <string name="studio_none_registered">등록된 학원이 없어요</string>
+    <string name="studio_remove_message">%1$s 학원과 체크인 기록이 모두 삭제돼요.</string>
+    <string name="studio_remove_title">학원 삭제</string>
+    <string name="studio_visits_summary">%1$d회 방문 · 마지막 %2$s</string>
 </resources>

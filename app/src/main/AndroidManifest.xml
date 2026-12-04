@@ -9,6 +9,13 @@
     <!-- YouTube thumbnail loading in note Reference Link cards -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Ballet Studio Map: centers the map and biases "ballet" search near
+         the user. Coarse is enough (studio search doesn't need GPS-grade
+         precision), but fine is requested too since some devices only honor
+         a fine-location grant. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <!-- Health Connect 퍼미션 -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
@@ -131,6 +138,12 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Ballet Studio Map: Maps SDK key, from MAPS_API_KEY in
+             local.properties (see app/build.gradle.kts) — blank until set. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
 
     </application>
 

@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.SportsGymnastics
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Note
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.platform.LocalContext
 import com.hyorita.balletlog.data.BackfillPreferences
 import com.hyorita.balletlog.data.CatalogRepository
+import com.hyorita.balletlog.data.CheckInPrompt
 import com.hyorita.balletlog.data.MbtiPreferences
 import com.hyorita.balletlog.data.MusicPreferences
 import com.hyorita.balletlog.data.StatsPreferences
@@ -40,6 +41,7 @@ import com.hyorita.balletlog.data.db.BalletLogDatabase
 import com.hyorita.balletlog.util.SeasonalAppIcon
 import com.hyorita.balletlog.util.debugLog
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import com.hyorita.balletlog.R
@@ -64,7 +66,9 @@ sealed class Screen(val route: String, val label: String, val icon: ImageVector,
     // header (repeat destination → tab, occasional lookup → layer).
     object Stats : Screen("stats", "Stats", Icons.Default.BarChart, R.string.nav_stats)
     // 1.13: last, matching iOS. The four personal-record tabs stay together.
-    object Music : Screen("music", "Music", Icons.Default.MusicNote, R.string.nav_music)
+    // Renamed from "Music" once the studio map moved in alongside it — both
+    // are "things that help your ballet class" rather than your own records.
+    object Music : Screen("music", "Life", Icons.Default.AutoAwesome, R.string.nav_music)
 }
 
 class MainActivity : ComponentActivity() {
@@ -122,6 +126,14 @@ class MainActivity : ComponentActivity() {
         lastAutoImportAt = now
         lifecycleScope.launch {
             runCatching { HealthConnectAutoImport.importRecent(this@MainActivity) }
+                .onSuccess { inserted ->
+                    if (inserted > 0) {
+                        val dao = BalletLogDatabase.getInstance(this@MainActivity).photoLogDao()
+                        if (dao.getStudioTags().first().isNotEmpty()) {
+                            CheckInPrompt.trigger()
+                        }
+                    }
+                }
                 .onFailure { debugLog("HealthConnect", "auto-import failed", it) }
             runCatching { CatalogRepository.load(this@MainActivity) }
                 .onFailure { debugLog("Catalog", "foreground refresh failed", it) }
@@ -265,6 +277,7 @@ fun BalletLogApp() {
     }
 
     BackfillPrompt()
+    com.hyorita.balletlog.ui.studiomap.CheckInPromptDialog()
 }
 
 /**

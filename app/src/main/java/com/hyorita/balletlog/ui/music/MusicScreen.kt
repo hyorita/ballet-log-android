@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -100,6 +101,7 @@ fun MusicScreen() {
     var openedArtist by remember { mutableStateOf<CatalogArtist?>(null) }
     var openedAlbum by remember { mutableStateOf<CatalogAlbum?>(null) }
     var showSavedAlbums by remember { mutableStateOf(false) }
+    var showStudioMap by remember { mutableStateOf(false) }
 
     // Shared by the rail's and the grid's long-press — whichever surface set it,
     // the confirmation lives here so removal doesn't need its own dialog per view.
@@ -223,6 +225,10 @@ fun MusicScreen() {
                 return@LazyColumn
             }
 
+            item {
+                StudioMapTeaser(onClick = { showStudioMap = true })
+            }
+
             CatalogRepository.discovery()?.let { album ->
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,7 +297,7 @@ fun MusicScreen() {
     // Hide the root NavigationBar while a detail overlay covers the screen,
     // matching how Notes and Log present their detail views.
     val bottomBarVisible = com.hyorita.balletlog.LocalBottomBarVisible.current
-    val anyModalActive = openedArtist != null || openedAlbum != null || showSavedAlbums
+    val anyModalActive = openedArtist != null || openedAlbum != null || showSavedAlbums || showStudioMap
     DisposableEffect(anyModalActive) {
         if (anyModalActive) {
             bottomBarVisible.value = false
@@ -347,6 +353,12 @@ fun MusicScreen() {
         }
     }
 
+    if (showStudioMap) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            com.hyorita.balletlog.ui.studiomap.StudioMapScreen(onDismiss = { showStudioMap = false })
+        }
+    }
+
     albumToUnsave?.let { album ->
         AlertDialog(
             onDismissRequest = { albumToUnsave = null },
@@ -384,6 +396,59 @@ private fun regionTerms(code: String): List<String> {
 }
 
 // MARK: - Sections
+
+/**
+ * Teaser into the studio map — no embedded live map here (a `GoogleMap`
+ * composable inside a recycled `LazyColumn` item is a known source of
+ * lifecycle/performance quirks), just a prompt + registered-studio count.
+ */
+@Composable
+private fun StudioMapTeaser(onClick: () -> Unit) {
+    val context = LocalContext.current
+    val dao = remember { com.hyorita.balletlog.data.db.BalletLogDatabase.getInstance(context).photoLogDao() }
+    val studioCount by dao.getStudioTags().collectAsState(initial = emptyList())
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.Place,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.studio_map_find_near_you),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    if (studioCount.isEmpty())
+                        stringResource(R.string.studio_map_search_prompt)
+                    else
+                        stringResource(R.string.studio_map_registered_count, studioCount.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.Default.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
 
 @Composable
 private fun DiscoveryCard(

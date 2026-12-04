@@ -28,6 +28,17 @@ android {
         versionCode = 22
         versionName = "1.17.1"
 
+        // Ballet Studio Map (Google Places API). Not committed — set
+        // MAPS_API_KEY in local.properties (or the env var of the same name
+        // for CI). Blank until the key is created in Google Cloud Console,
+        // restricted to this package name + the release SHA-1 fingerprint,
+        // with a billing budget alert on. An empty value renders the map
+        // screen's "not configured" state instead of crashing.
+        val mapsApiKey = localProperties.getProperty("MAPS_API_KEY")
+            ?: System.getenv("MAPS_API_KEY") ?: ""
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -113,6 +124,12 @@ dependencies {
 
     // Custom Tabs (1.16.1: in-app browser for the ballet-persona web quiz)
     implementation("androidx.browser:browser:1.8.0")
+
+    // Ballet Studio Map
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
+    implementation("com.google.maps.android:maps-compose:6.2.1")
+    implementation("com.google.android.libraries.places:places:3.5.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

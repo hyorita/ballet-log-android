@@ -10,6 +10,7 @@ import com.hyorita.balletlog.data.model.ClassLog
 import com.hyorita.balletlog.data.model.Note
 import com.hyorita.balletlog.data.model.PhotoLog
 import com.hyorita.balletlog.data.model.PhotoLogTag
+import com.hyorita.balletlog.data.model.StudioVisit
 
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(database: SupportSQLiteDatabase) {
@@ -82,15 +83,35 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        // Ballet Studio Map: a "studio" tag registered from the map carries a
+        // coordinate (so Check In can verify proximity), and a check-in is its
+        // own lightweight record, independent of ClassLog.
+        database.execSQL("ALTER TABLE photo_log_tags ADD COLUMN latitude REAL")
+        database.execSQL("ALTER TABLE photo_log_tags ADD COLUMN longitude REAL")
+        database.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS studio_visits (
+                id TEXT NOT NULL PRIMARY KEY,
+                studioName TEXT NOT NULL,
+                date INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+}
+
 @Database(
-    entities = [ClassLog::class, Note::class, PhotoLog::class, PhotoLogTag::class],
-    version = 7,
+    entities = [ClassLog::class, Note::class, PhotoLog::class, PhotoLogTag::class, StudioVisit::class],
+    version = 8,
     exportSchema = false
 )
 abstract class BalletLogDatabase : RoomDatabase() {
     abstract fun classLogDao(): ClassLogDao
     abstract fun noteDao(): NoteDao
     abstract fun photoLogDao(): PhotoLogDao
+    abstract fun studioVisitDao(): StudioVisitDao
 
     companion object {
         @Volatile private var INSTANCE: BalletLogDatabase? = null
@@ -102,7 +123,9 @@ abstract class BalletLogDatabase : RoomDatabase() {
                     BalletLogDatabase::class.java,
                     "ballet_log_db"
                 )
-                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    .addMigrations(
+                        MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8
+                    )
                     .build()
                     .also { INSTANCE = it }
             }

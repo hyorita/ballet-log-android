@@ -237,8 +237,8 @@
     <string name="stats_empty_subtitle">レッスン記録で統計表示</string>
 
     <!-- 1.13 Music tab (iOS 1.13 sync) -->
-    <string name="nav_music">音楽</string>
-    <string name="music_header">バレエクラスの音楽</string>
+    <string name="nav_music">ライフ</string>
+    <string name="music_header">バレエライフ</string>
     <string name="music_discovery">今日の発見</string>
     <string name="music_new_releases">新着アルバム</string>
     <string name="music_saved">保存済み</string>
@@ -273,4 +273,38 @@
     <string name="mbti_title">私のバレエペルソナ診断</string>
     <string name="mbti_subtitle">8つの質問でわかるバレエクラスの傾向 — 16種類のバレエペルソナ、あなたはどのタイプ？</string>
     <string name="mbti_new_badge">新着</string>
+    <string name="remove">削除</string>
+    <string name="not_now">後で</string>
+    <string name="checkin_prompt_title">スタジオにチェックインしますか?</string>
+    <string name="checkin_prompt_body">ちょうどクラスが終わったようですね。スタジオを選んで訪問を記録しましょう。</string>
+    <string name="my_studios_title">マイスタジオ</string>
+    <string name="studio_add_from_map">スタジオ地図から追加してみましょう</string>
+    <string name="studio_checkins_count">%1$dチェックイン</string>
+    <string name="studio_history_class_log">クラスログ</string>
+    <string name="studio_history_logs">ログ</string>
+    <string name="studio_history_no_combo">記録されたコンビネーションがありません</string>
+    <string name="studio_map_add_studio_title">スタジオを追加</string>
+    <string name="studio_map_add_to_my_studios">マイスタジオに登録</string>
+    <string name="studio_map_check_in">チェックイン</string>
+    <string name="studio_map_checked_in">チェックイン済み</string>
+    <string name="studio_map_directions">経路</string>
+    <string name="studio_map_find_near_you">近くのバレエスタジオを探す</string>
+    <string name="studio_map_manual_add_link">スタジオが見つかりませんか?手動で追加</string>
+    <string name="studio_map_not_configured_body">スタジオ検索にはGoogle Places APIキーの設定が必要です。</string>
+    <string name="studio_map_not_configured_title">スタジオ地図がまだ設定されていません</string>
+    <string name="studio_map_registered_count">登録スタジオ%1$d件</string>
+    <string name="studio_map_remove_from_my_studios">マイスタジオから削除</string>
+    <string name="studio_map_search_placeholder">都市やエリアを検索</string>
+    <string name="studio_map_search_prompt">スタジオを探してチェックインしましょう</string>
+    <string name="studio_map_search_this_area">このエリアを検索</string>
+    <string name="studio_map_studio_name_label">スタジオ名</string>
+    <string name="studio_map_title">バレエスタジオ地図</string>
+    <string name="studio_map_too_far">チェックインはスタジオの近くでのみ可能です</string>
+    <string name="studio_map_you_are_here">現在地</string>
+    <string name="studio_no_logs_tagged">このスタジオのタグが付いた記録はまだありません</string>
+    <string name="studio_no_visits_yet">まだ訪問記録がありません</string>
+    <string name="studio_none_registered">登録されたスタジオがありません</string>
+    <string name="studio_remove_message">%1$s とそのチェックイン履歴がすべて削除されます。</string>
+    <string name="studio_remove_title">スタジオを削除</string>
+    <string name="studio_visits_summary">%1$d回訪問 · 最終 %2$s</string>
 </resources>
