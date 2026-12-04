@@ -25,8 +25,8 @@ android {
         applicationId = "com.hyorita.balletlog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.17.1"
+        versionCode = 23
+        versionName = "1.18"
 
         // Ballet Studio Map (Google Places API). Not committed — set
         // MAPS_API_KEY in local.properties (or the env var of the same name
