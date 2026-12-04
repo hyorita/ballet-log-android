@@ -68,6 +68,18 @@ iOS와 동일 구조로 포팅 (커밋 `9941057` → `32f463e`):
 Studios 정렬·삭제, 직접 추가 — 모두 확인. 체크인 *활성화*(근처에 있을 때)는
 mock location 앱이 없어서 스킵(비활성화 쪽과 같은 코드 경로라 문제 없을 것).
 
+**release 빌드가 한 번 막혔었음**: `play-services-maps`의 POM이
+`androidx.fragment`를 1.0.0으로 선언해놔서(Gradle은 1.3.6으로 알아서 올려
+실제 빌드엔 문제없음), `lintVitalRelease`의
+`InvalidFragmentVersionForActivityResult` 검사가 그 원본 1.0.0을 보고
+`MainActivity`의 기존 `registerForActivityResult` 호출에 가짜 에러를 60번
+찍어서 release만 실패(`assembleDebug`는 이 검사를 안 돌려서 안 걸렸음).
+`androidx.fragment:fragment-ktx:1.8.5` 직접 의존성 추가로 해결(`2b4fc95`) —
+lint가 참조하는 모델에 실제 해결된 버전이 바로 보이게 함. **versionCode
+22(1.17.1) 빌드 산출물이 폴더에 남아있던 걸 모르고 업로드해서 "이미 사용된
+버전코드" 에러 받은 적 있음** — 업로드 전엔 꼭 `output-metadata.json`에서
+versionCode 재확인할 것.
+
 **Google Play Data Safety 섹션 업데이트 필요** — "위치" 데이터 타입을
 수집/사용으로 새로 선언해야 함:
 - 수집 항목: 대략적 위치 + 정확한 위치
@@ -84,7 +96,8 @@ mock location 앱이 없어서 스킵(비활성화 쪽과 같은 코드 경로�
 
 ## 출시 전 확인
 
-- [ ] release AAB/APK 빌드 — versionCode 23 확인
+- [x] release AAB/APK 빌드 — 2026-12-04 20:27, versionCode 23 확인
+      (`BalletLog-1.18.apk`, `app-release.aab`)
 - [ ] 개인정보처리방침 — 위치 데이터 사용 문구 추가 필요 여부 확인
 - [ ] 데이터 세이프티 섹션 — **위 "Google Play Data Safety 섹션 업데이트 필요" 항목 반영**
 - [ ] App Store·Google Play·원스토어 제출
