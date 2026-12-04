@@ -94,6 +94,50 @@ versionCode 재확인할 것.
 
 ---
 
+## ACCESS_FINE_LOCATION 권한 선언 (Permissions Declaration Form)
+
+Play Console → 모니터링 및 개선 → 정책 및 프로그램 → 앱 콘텐츠 →
+"민감한 권한" 선언에서 쓸 내용.
+
+**사용자 대상 기능**: "주변 검색" 하나만 체크 (지오펜싱·실시간 추적 등은
+해당 없음 — 체크인은 버튼 누른 순간 한 번 거리 계산하는 거지 백그라운드
+구역 감시가 아님).
+
+**COARSE로 부족한 이유 + (API 37+ 타겟 시) 위치 버튼으로 부족한 이유**
+— 자유 서술형 텍스트박스에 아래 영문 그대로 붙여넣기:
+
+```
+Ballet Log's Studio Map lets users search for nearby ballet studios and
+Check In once they've arrived, which only becomes enabled after we verify
+the user is within 300 meters of the studio's coordinates.
+
+Coarse location is intentionally fuzzed to roughly 1-3km, which is far too
+imprecise for a 300-meter proximity check — it could block a user who is
+actually on-site, or allow a check-in from someone who is genuinely
+kilometers away. Precise location is required for this feature to work as
+intended.
+
+A one-time "use precise location" button is not sufficient because the app
+needs location at multiple, unpredictable moments within a single session:
+once when the map first opens (to center it and bias the initial "ballet"
+search), again each time the user pans to a new area and taps "search this
+area," and again whenever they decide to check in, which can happen at any
+point during their visit rather than one predictable moment. Requiring a
+manual button tap before each of these actions would interrupt the normal
+map-browsing flow and would specifically break Check In, which needs an
+accurate location at the exact moment the button is tapped, not a
+possibly-stale one from an earlier one-time grant.
+```
+
+(한국어 참고 — 폼에는 영문 넣을 것): 학원 검색 + 300m 이내일 때만 체크인
+활성화하는 기능. Coarse는 일부러 1~3km로 흐려져서 300m 판정에 못 씀.
+위치 버튼 방식은 지도 열 때·지역 재검색할 때·체크인할 때, 한 세션 안에서
+여러 번 서로 다른 타이밍에 위치가 필요해서 매번 버튼 누르게 하면 지도
+탐색 흐름이 깨지고, 특히 체크인은 "누른 그 순간"의 정확한 위치가 필요해서
+예전에 받아둔 위치로는 안 됨.
+
+---
+
 ## 출시 전 확인
 
 - [x] release AAB/APK 빌드 — 2026-12-04 20:27, versionCode 23 확인
