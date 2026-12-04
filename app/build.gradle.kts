@@ -131,6 +131,15 @@ dependencies {
     implementation("com.google.android.libraries.places:places:3.5.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
+    // play-services-maps' POM declares androidx.fragment:fragment:1.0.0 as its
+    // floor; Gradle correctly resolves the transitive version up to 1.3.6+ at
+    // build time, but lintVitalRelease's InvalidFragmentVersionForActivityResult
+    // check reads that raw POM floor instead of the resolved version, so it
+    // false-positives (60x, once per call site) on MainActivity's existing
+    // registerForActivityResult. A direct dependency makes the real resolved
+    // version visible to lint's own model.
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
