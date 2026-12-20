@@ -142,11 +142,13 @@ possibly-stale one from an earlier one-time grant.
 
 - [x] release AAB/APK 빌드 — 2026-12-04 20:27, versionCode 23 확인
       (`BalletLog-1.18.apk`, `app-release.aab`)
-- [ ] 개인정보처리방침 — 위치 데이터 사용 문구 추가 필요 여부 확인
-- [ ] 데이터 세이프티 섹션 — **위 "Google Play Data Safety 섹션 업데이트 필요" 항목 반영**
-- [ ] App Store·Google Play·원스토어 제출
+- [x] 개인정보처리방침 — balletclass.cc/privacy·/ko 위치 데이터 사용 문구 반영 완료
+- [x] 데이터 세이프티 섹션 — 위치 데이터 선언 완료, ACCESS_FINE_LOCATION 민감한
+      권한 선언 폼도 같이 제출
+- [x] App Store·Google Play·원스토어 모두 2026-12-18 승인·출시 완료
 
 > versionCode 23은 어떤 트랙에든 업로드되는 순간 영구 점유됨.
+> 태그 `v1.18` = `2b4fc95` (Android), `9ad50f3` (iOS).
 
 ---
 
